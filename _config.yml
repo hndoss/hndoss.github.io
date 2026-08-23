@@ -105,6 +105,8 @@ exclude:
     "docs",
     "jekflix.gemspec",
     "admin",
+    "test",
+    "Rakefile",
   ]
 
 # Theme
