@@ -6,6 +6,7 @@ require "json"
 require "yaml"
 require "open3"
 require "tmpdir"
+require "fileutils"
 
 REPO_ROOT = File.expand_path("..", __dir__)
 
@@ -28,7 +29,11 @@ module SiteBuild
 
   # One production build shared across the suite.
   def default
-    @default ||= build(Dir.mktmpdir("site-test-"))
+    @default ||= begin
+      dir = build(Dir.mktmpdir("site-test-"))
+      at_exit { FileUtils.remove_entry(dir) if Dir.exist?(dir) }
+      dir
+    end
   end
 end
 
