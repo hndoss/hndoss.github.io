@@ -40,7 +40,9 @@ show_rss_subscription: true
 # Advanced Settings
 baseurl: ""
 url: "https://codewizardly.com"
-google_analytics: "UA-144580764-1"
+# GA4 measurement ID (format: G-XXXXXXXXXX). Universal Analytics (UA-) stopped
+# collecting on 2023-07-01. Leave empty to render no analytics tag at all.
+google_analytics: ""
 # google_site_verification: "your-verification-code"  # Get from Google Search Console
 language: "en"
 categories_folder: category
