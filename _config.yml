@@ -99,6 +99,12 @@ exclude:
     "vendor",
     "docker-compose.yml",
     "_config_dev.yml",
+    # Repo tooling and internal docs - not site content
+    "CLAUDE.md",
+    "scripts",
+    "docs",
+    "jekflix.gemspec",
+    "admin",
   ]
 
 # Theme
