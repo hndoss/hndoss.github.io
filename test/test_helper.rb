@@ -16,11 +16,10 @@ module SiteBuild
   module_function
 
   # Builds the site into `dest` and returns it. Raises with jekyll's output on failure.
-  def build(dest, env: { "JEKYLL_ENV" => "production" }, extra_config: nil)
-    configs = ["_config.yml"]
-    configs << extra_config if extra_config
+  def build(dest, env: { "JEKYLL_ENV" => "production" }, extra_config: nil, configs: nil)
+    config_list = configs || (["_config.yml"] + Array(extra_config))
     command = ["bundle", "exec", "jekyll", "build",
-               "--destination", dest, "--config", configs.join(",")]
+               "--destination", dest, "--config", config_list.join(",")]
     output, status = Open3.capture2e(env, *command, chdir: REPO_ROOT)
     raise "jekyll build failed:\n#{output}" unless status.success?
 

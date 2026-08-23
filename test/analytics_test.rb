@@ -41,4 +41,22 @@ class AnalyticsTest < Minitest::Test
       refute_includes home, "googletagmanager.com"
     end
   end
+
+  # Jekyll's config merge keeps the earlier value when a later file sets a key to
+  # nil, so layering a fixture cannot produce the absent-key case. Deriving a
+  # config from the real one with the line removed reproduces it faithfully.
+  def test_no_analytics_tag_when_measurement_id_is_absent
+    base = File.read(File.join(REPO_ROOT, "_config.yml"))
+    stripped = base.lines.reject { |line| line.start_with?("google_analytics:") }.join
+    refute_equal base, stripped, "expected a google_analytics: line to remove"
+
+    Dir.mktmpdir("ga4-absent-") do |dir|
+      config = File.join(dir, "_config_absent.yml")
+      File.write(config, stripped)
+      destination = File.join(dir, "site")
+      SiteBuild.build(destination, env: { "JEKYLL_ENV" => "production" }, configs: [config])
+
+      refute_includes File.read(File.join(destination, "index.html")), "googletagmanager.com"
+    end
+  end
 end
