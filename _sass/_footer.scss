@@ -124,14 +124,14 @@ footer {
   }
 
   .footer-nav-sep {
-    color: rgba($terminal-dim, 0.5);
+    color: $terminal-dim;
     font-size: rem(12px);
   }
 }
 
 .footer-sys {
   text-align: center;
-  color: rgba($terminal-dim, 0.6);
+  color: $terminal-dim;
   font-family: $font-monospace;
   font-size: rem(11px);
   margin-top: rem(15px);

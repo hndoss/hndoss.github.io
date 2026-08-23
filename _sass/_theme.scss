@@ -12,7 +12,7 @@ $terminal-green: #00ff41;
 $terminal-cyan: #00d4ff;
 $terminal-amber: #ffb000;
 $terminal-red: #ff3333;
-$terminal-dim: #4a4a4a;
+$terminal-dim: #8a8a8a;  // 5.6:1 on $terminal-card-bg (WCAG AA needs 4.5:1)
 $terminal-bg: #0a0a0a;
 $terminal-card-bg: #0d0d0d;
 $scanline-color: rgba(0, 255, 65, 0.03);
