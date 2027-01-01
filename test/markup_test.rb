@@ -13,4 +13,8 @@ class MarkupTest < Minitest::Test
 
     assert_empty pages
   end
+
+  def test_code_has_no_pagination_escapes
+    assert_empty grep_site(/~\|[#<\-=]\|/)
+  end
 end
