@@ -2,7 +2,7 @@
 layout: post
 title: How To Deploy to AWS ECS Using The Same Docker Tag With Terraform
 description: A workaround in case you have to reuse docker tags in AWS ECS and Terraform.
-image: https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Telephone_booth_in_the_way_of_bicycle_tracks.jpg/800px-Telephone_booth_in_the_way_of_bicycle_tracks.jpg
+image: https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Telephone_booth_in_the_way_of_bicycle_tracks.jpg/960px-Telephone_booth_in_the_way_of_bicycle_tracks.jpg
 twitter_text: Tricks Terraform into force a new deployment on AWS ECS.
 category: devops
 tags:
