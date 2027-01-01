@@ -5,6 +5,7 @@ require "test_helper"
 class ContrastTest < Minitest::Test
   CARD_BACKGROUND = "#0d0d0d"
   WCAG_AA_NORMAL_TEXT = 4.5
+  WCAG_AAA_NORMAL_TEXT = 7.0
 
   # Calibration: 2.19 is the value Lighthouse independently reported for the
   # pre-fix pair, so a passing assertion here proves the helper is correct.
@@ -21,6 +22,29 @@ class ContrastTest < Minitest::Test
 
     assert_operator ratio, :>=, WCAG_AA_NORMAL_TEXT,
                     "$terminal-dim #{dim} on #{background} is #{ratio}:1"
+  end
+
+  def test_body_text_meets_wcag_aaa_on_the_page_background
+    body = scss_token("terminal-text-body")
+    background = scss_token("terminal-bg")
+    ratio = contrast_ratio(body, background)
+
+    assert_operator ratio, :>=, WCAG_AAA_NORMAL_TEXT,
+                    "$terminal-text-body #{body} on #{background} is #{ratio}:1"
+  end
+
+  def test_link_green_meets_wcag_aa_on_the_page_background
+    green = scss_token("terminal-green")
+    background = scss_token("terminal-bg")
+    ratio = contrast_ratio(green, background)
+
+    assert_operator ratio, :>=, WCAG_AA_NORMAL_TEXT,
+                    "$terminal-green #{green} on #{background} is #{ratio}:1"
+  end
+
+  def test_compiled_stylesheet_has_no_text_glow
+    css = File.read(File.join(site_dir, "assets", "css", "styles.css"))
+    refute_match(/text-shadow/, css)
   end
 
   # rgba() on the dim token re-darkens it below the ratio asserted above.

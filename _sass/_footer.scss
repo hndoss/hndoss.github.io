@@ -6,7 +6,7 @@
   h3 {
     margin: 0 0 rem(30px);
     font-size: rem(20px);
-    color: $terminal-green;
+    color: $terminal-heading;
     @include mainFont(400);
 
     &::before {

@@ -202,6 +202,72 @@ async function checkKeyboard(page) {
   return problems;
 }
 
+function checkReading(width) {
+  const problems = [];
+  const green = 'rgb(0, 255, 65)';
+
+  for (const element of document.querySelectorAll('body *')) {
+    if (element.checkVisibility() && getComputedStyle(element).textShadow !== 'none') {
+      problems.push(`text-shadow on ${element.tagName.toLowerCase()} ${element.className}`.trim());
+      break;
+    }
+  }
+
+  for (const heading of document.querySelectorAll('.post-content :is(h1, h2, h3, h4, h5, h6), .hero .title')) {
+    if (getComputedStyle(heading).color === green) {
+      problems.push(`green heading: ${heading.textContent.trim()}`);
+      break;
+    }
+  }
+
+  const prose = [...document.querySelectorAll('.post-content > p:not([class]), .post-content > :is(ul, ol) > li')]
+    .filter((element) => element.checkVisibility() && element.textContent.trim());
+  let widest = 0;
+  for (const element of prose) {
+    const style = getComputedStyle(element);
+    const size = parseFloat(style.fontSize);
+    const ratio = parseFloat(style.lineHeight) / size;
+    if (/mono/i.test(style.fontFamily)) problems.push(`body text is monospace: ${style.fontFamily}`);
+    if (size < 16 || size > 18) problems.push(`body text is ${size}px`);
+    if (!(ratio >= 1.49 && ratio <= 1.71)) problems.push(`body line height is ${ratio.toFixed(2)}`);
+
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const lines = [];
+    for (const { top, bottom } of range.getClientRects()) {
+      const middle = (top + bottom) / 2;
+      if (!lines.some((line) => Math.abs(line - middle) < size / 2)) lines.push(middle);
+    }
+    if (lines.length >= 3) {
+      widest = Math.max(widest, element.textContent.trim().length / lines.length);
+    }
+  }
+  if (width >= 900 && widest > 80) problems.push(`${Math.round(widest)} characters per line`);
+
+  return [...new Set(problems)];
+}
+
+async function checkReducedMotion(page) {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.waitForTimeout(200);
+  const running = await page.evaluate(() => document.getAnimations()
+    .filter((animation) => animation.playState === 'running')
+    .filter((animation) => animation.effect.getTiming().iterations === Infinity)
+    .map((animation) => animation.animationName));
+  await page.emulateMedia({ reducedMotion: null });
+  return [...new Set(running)].map((name) => `${name} still runs with reduced motion`);
+}
+
+async function checkCopy(page) {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base.origin });
+  const button = page.locator('.terminal-copy').first();
+  await button.click();
+  await page.waitForTimeout(200);
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  const text = await button.textContent();
+  return text === 'copied' && copied.trim() ? [] : [`copy button says "${text}" after a click`];
+}
+
 async function checkPage(browser, name, path, viewport) {
   const label = `${name} at ${viewport.width}`;
   const context = await browser.newContext({ viewport });
@@ -223,6 +289,8 @@ async function checkPage(browser, name, path, viewport) {
     if (name === 'post' && viewport.width === 390) {
       problems.push(...await page.evaluate(checkFirstScreen));
     }
+    problems.push(...await page.evaluate(checkReading, viewport.width));
+    problems.push(...await checkReducedMotion(page));
     await revealLazyContent(page);
 
     await page.screenshot({
@@ -237,6 +305,7 @@ async function checkPage(browser, name, path, viewport) {
     }
 
     problems.push(...await checkKeyboard(page));
+    if (name === 'post') problems.push(...await checkCopy(page));
     if (viewport.width === 320) {
       await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
       problems.push(...await page.evaluate(checkZoomedHeader));
