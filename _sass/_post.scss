@@ -118,6 +118,7 @@ $prose-width: rem(680px);
     padding-top: 0;
     color: $terminal-heading;
     font-size: rem(28px);
+    overflow-wrap: anywhere;
 
     @include media(">=sm") {
       font-size: rem(36px);
