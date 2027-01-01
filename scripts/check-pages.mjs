@@ -11,11 +11,13 @@ const pages = {
   post: '/how-to-deploy-to-aws-ecs-using-the-same-docker-tag-with-terraform/',
   about: '/about/',
   contact: '/contact/',
+  sent: '/contact/message-sent/',
 };
 
 const viewports = [
   { width: 320, height: 568 },
   { width: 390, height: 844 },
+  { width: 899, height: 900 },
   { width: 1440, height: 900 },
 ];
 
@@ -45,6 +47,12 @@ function checkLayout() {
   const header = document.querySelector('.bar-header');
   const article = document.querySelector('.layout-sidebar > .main-content');
   const sidebar = document.querySelector('.layout-sidebar > .sidebar-left');
+
+  const firstContent = document.querySelector('body > .content, body > .post');
+  if (firstContent) {
+    const start = box(firstContent.querySelector('img, h1:not(.visually-hidden), p')).top;
+    if (start < box(header).bottom - 1) problems.push('the content starts under the header');
+  }
 
   const blocks = Object.entries({ header, article, sidebar }).filter(([, element]) => shown(element));
   blocks.forEach(([first, a], index) => {
@@ -105,20 +113,31 @@ function checkFirstScreen() {
   return problems;
 }
 
+function checkZoomedHeader() {
+  const problems = [];
+  const header = document.querySelector('.bar-header').getBoundingClientRect();
+  for (const target of document.querySelectorAll('.header-nav a, #search')) {
+    target.focus();
+    const { top, right, bottom, left } = target.getBoundingClientRect();
+    if (top < header.top - 1 || left < -1 || right > window.innerWidth + 1 || bottom > header.bottom + 1) {
+      problems.push(`${target.textContent.trim()} is out of reach at 200% text size`);
+    }
+  }
+  return problems;
+}
+
 async function checkKeyboard(page) {
   const problems = [];
   const searchIsOpen = () => page.evaluate(
     () => document.querySelector('.search-form').classList.contains('active'),
   );
+  const searchButtonHasFocus = () => page.evaluate(() => document.activeElement.id === 'search');
   const searchFieldIsHidden = () => page.evaluate(
     () => !document.querySelector('.search-field').checkVisibility({ visibilityProperty: true }),
   );
 
   await page.waitForTimeout(500);
-  await page.evaluate(() => {
-    document.activeElement.blur();
-    window.scrollTo(0, 0);
-  });
+  await page.evaluate(() => window.scrollTo(0, 0));
 
   const order = [];
   for (let presses = 0; presses < 12; presses += 1) {
@@ -134,6 +153,19 @@ async function checkKeyboard(page) {
   }
 
   if (order.at(-1)?.name !== 'search') return ['Tab never reaches the search button'];
+
+  const reached = order.map(({ name }) => name);
+  for (const word of ['Home', 'About', 'Contact', 'Feed']) {
+    if (!reached.includes(word)) problems.push(`Tab never reaches ${word}`);
+  }
+
+  if (await page.isVisible('#terminal-input')) {
+    await page.focus('#terminal-input');
+    await page.keyboard.press('Shift+Tab');
+    if (await page.evaluate(() => document.activeElement.id === 'terminal-input')) {
+      problems.push('Shift+Tab cannot leave the terminal input');
+    }
+  }
 
   order.slice(1).forEach((next, index) => {
     const previous = order[index];
@@ -154,6 +186,9 @@ async function checkKeyboard(page) {
     await page.keyboard.press('Escape');
     await page.waitForTimeout(500);
     if (await searchIsOpen()) problems.push(`Escape does not close search after ${key}`);
+    if (!(await searchButtonHasFocus())) {
+      problems.push(`focus does not return to search after ${key} and Escape`);
+    }
   }
 
   await page.click('#search');
@@ -162,6 +197,7 @@ async function checkKeyboard(page) {
   await page.click('.icon-remove-sign');
   await page.waitForTimeout(500);
   if (await searchIsOpen()) problems.push('the close icon does not close search');
+  if (!(await searchButtonHasFocus())) problems.push('the close icon does not return focus to search');
 
   return problems;
 }
@@ -201,6 +237,10 @@ async function checkPage(browser, name, path, viewport) {
     }
 
     problems.push(...await checkKeyboard(page));
+    if (viewport.width === 320) {
+      await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+      problems.push(...await page.evaluate(checkZoomedHeader));
+    }
     failures.push(...problems.map((problem) => `${label}: ${problem}`));
   } catch (error) {
     failures.push(`${label}: ${error.message}`);

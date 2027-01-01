@@ -21,7 +21,7 @@ To continue reading follow these links:
 * [Prometheus Discovery Service on AWS EC2](https://codewizardly.com/prometheus-on-aws-ec2-part3)
 * [Prometheus Alertmanager Sending Emails](https://codewizardly.com/prometheus-on-aws-ec2-part4)
 
-# Prometheus Node Exporter
+## Prometheus Node Exporter
 
 There are many [exporters and integrations](https://prometheus.io/docs/instrumenting/exporters) available for Prometheus. As mentioned above, in this example we are going to install Prometheus Node Exporter in an AWS EC2 instance.  
 

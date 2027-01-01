@@ -30,7 +30,7 @@
 
 body > .content,
 body > .post {
-  @include media("<md") {
+  @media not all and (min-width: map-get($breakpoints, md)) {
     padding-top: $header-height-phone - $header-height;
   }
 }

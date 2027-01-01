@@ -55,6 +55,14 @@ body {
   }
 
   .header-nav {
+    flex: 1 1 1px;
+    min-width: 0;
+    overflow-x: auto;
+
+    @include media(">=md") {
+      flex: 0 0 auto;
+    }
+
     ul {
       display: flex;
       margin: 0;
@@ -81,6 +89,10 @@ body {
 
       &:hover {
         @include glowText($terminal-green);
+      }
+
+      &:focus-visible {
+        outline-offset: -2px;
       }
     }
   }
