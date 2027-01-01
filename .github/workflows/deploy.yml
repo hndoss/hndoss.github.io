@@ -35,6 +35,20 @@ jobs:
         env:
           JEKYLL_ENV: production
 
+      - name: Run site tests
+        run: bundle exec rake test
+        env:
+          JEKYLL_ENV: production
+
+      - name: Validate HTML and check links
+        run: |
+          bundle exec htmlproofer _site \
+            --disable-external \
+            --ignore-urls "/^#/,/^javascript:/" \
+            --ignore-files "/_site\/assets\//" \
+            --allow-missing-href \
+            --no-enforce-https
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
