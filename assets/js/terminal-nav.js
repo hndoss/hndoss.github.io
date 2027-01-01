@@ -32,6 +32,8 @@
    * Initialize the terminal navigation
    */
   async function init() {
+    returnFocusFromSearch();
+
     input = document.getElementById('terminal-input');
     dropdown = document.getElementById('terminal-dropdown');
     lsOutput = document.getElementById('terminal-ls-output');
@@ -80,6 +82,19 @@
     }
   }
 
+  function returnFocusFromSearch() {
+    const button = document.getElementById('search');
+    const form = document.querySelector('.search-form');
+    const close = document.querySelector('.search-form .icon-remove-sign');
+
+    if (!button || !form || !close) return;
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && form.classList.contains('active')) button.focus();
+    });
+    close.addEventListener('click', () => button.focus());
+  }
+
   /**
    * Global keyboard handler - captures typing anywhere on page
    */
@@ -92,6 +107,8 @@
     // Skip modifier keys and special keys
     if (e.ctrlKey || e.altKey || e.metaKey) return;
     if (e.key.length !== 1 && !['Backspace', 'Delete'].includes(e.key)) return;
+
+    if (e.key === ' ' && document.activeElement.tagName === 'BUTTON') return;
 
     // Skip if mobile
     if (window.innerWidth < 768) return;
@@ -166,6 +183,7 @@
   function handleKeydown(e) {
     switch (e.key) {
       case 'Tab':
+        if (e.shiftKey || suggestions.length === 0) break;
         e.preventDefault();
         handleTab();
         break;
