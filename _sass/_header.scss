@@ -2,6 +2,8 @@ html,
 body {
   height: 100%;
   background-color: $terminal-bg;
+  color: $texts;
+  font-family: $font-body;
 }
 
 // Terminal header styling
