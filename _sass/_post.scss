@@ -902,7 +902,7 @@ $prose-width: rem(680px);
 
     a {
       display: flex;
-      justify-content: space-between;
+      gap: rem(10px);
       border-bottom: 1px solid rgba($terminal-green, 0.2);
       padding: rem(12px) 0;
       text-decoration: none;
@@ -922,7 +922,7 @@ $prose-width: rem(680px);
     }
 
     .entry-date {
-      float: right;
+      margin-left: auto;
       color: $terminal-dim;
 
       @include media("<sm") {
