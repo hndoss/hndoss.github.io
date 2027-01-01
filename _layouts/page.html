@@ -3,9 +3,6 @@ layout: base
 ---
 
 <section class="layout-sidebar">
-    <aside class="sidebar-left">
-        {% include sidebar-left.html %}
-    </aside>
     <article role="article" class="main-content post-content">
         <h1 class="post-title">{{ page.title }}</h1>
         {% if page.description %}
@@ -14,4 +11,7 @@ layout: base
 
         {{ content }}
     </article>
+    <aside class="sidebar-left">
+        {% include sidebar-left.html %}
+    </aside>
 </section>

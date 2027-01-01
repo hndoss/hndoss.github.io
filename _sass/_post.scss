@@ -134,6 +134,12 @@
     margin-bottom: rem(20px);
     border: 1px solid rgba($terminal-green, 0.2);
 
+    @include media("<sm") {
+      width: 100%;
+      max-height: rem(160px);
+      object-fit: cover;
+    }
+
     @include media(">=sm") {
       margin-top: rem(29px);
       margin-bottom: rem(29px);

@@ -2,6 +2,12 @@
  * Layout - Global page structure and sticky footer
  */
 
+*,
+*:before,
+*:after {
+  box-sizing: border-box;
+}
+
 // ============================================
 // Sticky Footer Layout
 // ============================================
@@ -15,12 +21,33 @@
 
 .site-content {
   flex: 1 0 auto;
-  padding-top: $header-height; // Account for fixed header
+  padding-top: $header-height-phone; // Account for fixed header
+
+  @include media(">=md") {
+    padding-top: $header-height;
+  }
+}
+
+body > .content,
+body > .post {
+  @include media("<md") {
+    padding-top: $header-height-phone - $header-height;
+  }
 }
 
 footer {
   flex-shrink: 0;
   width: 100%;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 // ============================================
@@ -43,9 +70,9 @@ footer {
     @include media(">=sm") {
       position: fixed;
       left: 0;
-      top: $header-height;
+      top: $header-height-phone;
       width: $sidebar-width;
-      height: calc(100vh - #{$header-height});
+      height: calc(100vh - #{$header-height-phone});
       padding: $space-lg;
       overflow-y: auto;
       background: $terminal-bg;
@@ -69,6 +96,11 @@ footer {
           background: $terminal-green;
         }
       }
+    }
+
+    @include media(">=md") {
+      top: $header-height;
+      height: calc(100vh - #{$header-height});
     }
   }
 

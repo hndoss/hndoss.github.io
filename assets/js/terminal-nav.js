@@ -93,6 +93,8 @@
     if (e.ctrlKey || e.altKey || e.metaKey) return;
     if (e.key.length !== 1 && !['Backspace', 'Delete'].includes(e.key)) return;
 
+    if (e.key === ' ' && document.activeElement.tagName === 'BUTTON') return;
+
     // Skip if mobile
     if (window.innerWidth < 768) return;
 
