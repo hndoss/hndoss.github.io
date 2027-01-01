@@ -32,7 +32,7 @@
   margin: 0 0 rem(40px);
   padding: 0 rem(23px);
   text-transform: lowercase;
-  color: $terminal-green;
+  color: $terminal-heading;
   @include mainFont(400);
 
   &::before {
@@ -166,8 +166,9 @@
     p {
       margin: 0 0 rem(20px);
       color: $texts;
-      font-size: rem(14px);
-      line-height: rem(22px);
+      font-family: $font-body;
+      font-size: rem(16px);
+      line-height: 1.5;
     }
 
     .tags a {
@@ -181,10 +182,6 @@
       margin: 0 rem(8px) rem(8px) 0;
       z-index: 50;
       font-size: rem(12px);
-
-      &::before {
-        content: "#";
-      }
 
       &:hover {
         color: $terminal-bg;

@@ -61,4 +61,20 @@ jobs:
             --ignore-files "/_site\/assets\//" \
             --allow-missing-href \
             --no-enforce-https
-        continue-on-error: true
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+
+      - name: Run site tests
+        run: bundle exec rake test
+        env:
+          JEKYLL_ENV: production

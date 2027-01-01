@@ -20,11 +20,11 @@
     <a href="{{ recommendation.url | prepend: site.baseurl }}" class="post-preview">
         <div class="image">
             {% if recommendation.optimized_image %}
-            <img src="{{ recommendation.optimized_image }}">
+            <img src="{{ recommendation.optimized_image }}" alt="">
             {% elsif recommendation.image %}
-            <img src="{{ recommendation.image }}">
+            <img src="{{ recommendation.image }}" alt="">
             {% else %}
-            <img src="/assets/img/off.jpg">
+            <img src="/assets/img/off.jpg" alt="">
             {% endif %}
         </div>
         <h3 class="title">{{ recommendation.title }}</h3>

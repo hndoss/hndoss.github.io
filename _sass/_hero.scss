@@ -35,7 +35,15 @@
   }
 
   .gradient {
-    background-image: linear-gradient(0deg, rgba($terminal-bg, 1) 5%, rgba(0, 0, 0, 0) 30%);
+    background-image:
+      linear-gradient(0deg, rgba($terminal-bg, 1) 5%, rgba(0, 0, 0, 0) 30%),
+      linear-gradient(rgba($terminal-bg, 0.7), rgba($terminal-bg, 0.7));
+
+    @include media(">=sm") {
+      background-image:
+        linear-gradient(0deg, rgba($terminal-bg, 1) 5%, rgba(0, 0, 0, 0) 30%),
+        linear-gradient(90deg, rgba($terminal-bg, 0.85) 45%, rgba($terminal-bg, 0.2) 75%);
+    }
   }
 
   .content {
@@ -54,7 +62,7 @@
 
     .date {
       font-size: rem(14px);
-      color: $terminal-dim;
+      color: $texts;
       @include mainFont(400);
 
       &::before {
@@ -68,8 +76,7 @@
 
     .title {
       font-size: rem(32px);
-      color: $terminal-green;
-      @include glowText($terminal-green);
+      color: $terminal-heading;
       margin: rem(10px) 0;
       @include mainFont(700);
 
@@ -99,7 +106,7 @@
       font-weight: 500;
       color: $terminal-green;
       text-decoration: none;
-      background-color: transparent;
+      background-color: rgba($terminal-bg, 0.85);
       border: 1px solid $terminal-green;
       border-radius: 0;
       padding: rem(10px) rem(20px);

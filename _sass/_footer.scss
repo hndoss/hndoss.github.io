@@ -6,7 +6,7 @@
   h3 {
     margin: 0 0 rem(30px);
     font-size: rem(20px);
-    color: $terminal-green;
+    color: $terminal-heading;
     @include mainFont(400);
 
     &::before {
@@ -112,6 +112,11 @@ footer {
   flex-wrap: wrap;
 
   a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: rem(24px);
+    min-height: rem(24px);
     color: $terminal-dim;
     text-decoration: none;
     font-size: rem(13px);
@@ -124,14 +129,14 @@ footer {
   }
 
   .footer-nav-sep {
-    color: rgba($terminal-dim, 0.5);
+    color: $terminal-dim;
     font-size: rem(12px);
   }
 }
 
 .footer-sys {
   text-align: center;
-  color: rgba($terminal-dim, 0.6);
+  color: $terminal-dim;
   font-family: $font-monospace;
   font-size: rem(11px);
   margin-top: rem(15px);

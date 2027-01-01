@@ -27,7 +27,7 @@ pre span {
     border: 1px solid $terminal-green;
     border-bottom: none;
     border-radius: 0;
-    padding: rem(6px) rem(12px);
+    padding: rem(2px) rem(12px);
   }
 
   // Linux terminal prompt
@@ -54,6 +54,8 @@ pre span {
     background: rgba($terminal-green, 0.1);
     border: 1px solid $terminal-green;
     color: $terminal-green;
+    min-width: rem(44px);
+    min-height: rem(44px);
     padding: rem(3px) rem(10px);
     font-size: rem(11px);
     cursor: pointer;
@@ -258,6 +260,5 @@ pre span {
   .ne,    // Name.Exception
   .nf {   // Name.Function
     color: $terminal-green;
-    text-shadow: 0 0 3px rgba($terminal-green, 0.3);
   }
 }
