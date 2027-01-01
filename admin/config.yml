@@ -209,10 +209,6 @@ collections:
             hint: "Separate with commas. These will also be used as keywords for search engines."
             widget: "list"
             required: false
-          - label: "Show Hero"
-            name: "show_hero"
-            widget: "boolean"
-            default: true
           - label: "Posts per page"
             name: "paginate"
             widget: "number"

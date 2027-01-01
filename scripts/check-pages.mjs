@@ -119,6 +119,27 @@ function checkFirstScreen() {
   return problems;
 }
 
+function checkHomeFirstScreen() {
+  const problems = [];
+  const header = document.querySelector('.bar-header').getBoundingClientRect();
+  const intro = document.querySelector('.intro')?.getBoundingClientRect();
+  const title = document.querySelector('#grid .post-title').getBoundingClientRect();
+  if (!intro) return ['no intro on the homepage'];
+  if (intro.top < header.bottom - 1) problems.push('the intro starts under the header');
+  if (title.bottom > window.innerHeight) {
+    problems.push(`newest post title ends at ${Math.round(title.bottom)}px`);
+  }
+  for (const category of document.querySelectorAll('.box-item > .category')) {
+    const bar = category.getBoundingClientRect();
+    const link = category.querySelector('a').getBoundingClientRect();
+    if (link.top < bar.top - 1 || link.bottom > bar.bottom + 1) {
+      problems.push('a card category falls outside its bar');
+      break;
+    }
+  }
+  return problems;
+}
+
 function checkZoomedHeader() {
   const problems = [];
   const header = document.querySelector('.bar-header').getBoundingClientRect();
@@ -219,7 +240,7 @@ function checkReading(width) {
     }
   }
 
-  for (const heading of document.querySelectorAll('.post-content :is(h1, h2, h3, h4, h5, h6), .hero .title')) {
+  for (const heading of document.querySelectorAll('.post-content :is(h1, h2, h3, h4, h5, h6), .intro h1')) {
     if (getComputedStyle(heading).color === green) {
       problems.push(`green heading: ${heading.textContent.trim()}`);
       break;
@@ -413,6 +434,9 @@ async function checkPage(browser, name, path, viewport) {
     const problems = await page.evaluate(checkLayout);
     if (name === 'post' && viewport.width === 390) {
       problems.push(...await page.evaluate(checkFirstScreen));
+    }
+    if (name === 'home' && [390, 1440].includes(viewport.width)) {
+      problems.push(...await page.evaluate(checkHomeFirstScreen));
     }
     problems.push(...await page.evaluate(checkReading, viewport.width));
     problems.push(...await page.evaluate(checkDetails, name));
