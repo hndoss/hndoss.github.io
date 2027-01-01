@@ -45,6 +45,8 @@
   }
 }
 
+$prose-width: rem(680px);
+
 .post-content {
   overflow-x: auto;
   padding: rem(40px) 0;
@@ -89,28 +91,34 @@
   ul,
   ol,
   iframe {
-    @include center(rem(800px));
-    @include mainFont(400);
-    font-size: rem(16px);
-    line-height: rem(28px);
-    letter-spacing: 0.02rem;
+    @include center($prose-width);
+    font-family: $font-body;
+    font-size: rem(17px);
+    line-height: 1.6;
     padding: 0 rem(20px);
     margin: rem(20px) auto 0;
 
     @include media(">=sm") {
-      font-size: rem(17px);
-      line-height: rem(32px);
+      font-size: rem(18px);
       margin: rem(25px) auto 0;
     }
+  }
+
+  iframe {
+    max-width: rem(800px);
+  }
+
+  .env-output :is(p, ul) {
+    max-width: none;
   }
 
   h1.post-title {
     line-height: 1.3;
     margin: rem(5px) auto rem(10px);
     padding-top: 0;
-    color: $terminal-green;
-    @include glowText($terminal-green);
+    color: $terminal-heading;
     font-size: rem(28px);
+    overflow-wrap: anywhere;
 
     @include media(">=sm") {
       font-size: rem(36px);
@@ -210,17 +218,14 @@
     color: $texts;
 
     code {
-      font-size: rem(14px);
+      font-family: $font-monospace;
+      font-size: 0.9em;
       background: rgba($terminal-green, 0.1);
       color: $terminal-green;
       word-wrap: break-word;
       padding: rem(2px) rem(6px);
       border-radius: 0;
       border: 1px solid rgba($terminal-green, 0.2);
-
-      @include media(">=sm") {
-        font-size: rem(15px);
-      }
     }
   }
 
@@ -243,15 +248,25 @@
   }
 
   a {
-    color: $terminal-cyan;
+    color: $terminal-green;
     text-decoration: none;
     border-bottom: 1px solid transparent;
     transition: all 0.2s ease;
 
     &:hover {
-      color: $terminal-green;
       border-bottom-color: $terminal-green;
-      @include glowText($terminal-green);
+    }
+  }
+
+  p:not([class]) a,
+  li:not([class]) a,
+  td a {
+    text-decoration: underline;
+    text-underline-offset: rem(3px);
+
+    &:hover {
+      text-decoration-thickness: rem(2px);
+      border-bottom-color: transparent;
     }
   }
 
@@ -270,7 +285,8 @@
     @include mainFont(500);
     margin-top: 0;
     padding-top: rem(40px);
-    color: $terminal-green;
+    color: $terminal-heading;
+    line-height: 1.4;
 
     @include media(">=sm") {
       margin-top: 0;
@@ -323,7 +339,7 @@
   }
 
   blockquote {
-    @include center(rem(730px));
+    @include center(rem(640px));
     border-left: rem(3px) solid $terminal-green;
     background-color: rgba($terminal-green, 0.05);
     padding: rem(15px) rem(20px);
@@ -337,9 +353,10 @@
     }
 
     p {
-      font-size: rem(15px);
+      font-size: rem(17px);
       color: $texts;
       margin: 0;
+      padding: 0;
       font-style: italic;
 
       &::before {
@@ -349,7 +366,7 @@
       }
 
       @include media(">=sm") {
-        font-size: rem(16px);
+        font-size: rem(18px);
       }
     }
   }
@@ -417,7 +434,7 @@
 
     th {
       background-color: rgba($terminal-green, 0.1);
-      color: $terminal-green;
+      color: $terminal-heading;
       border: 1px solid rgba($terminal-green, 0.3);
       padding: rem(8px) rem(15px);
     }
@@ -425,6 +442,7 @@
     td {
       border: 1px solid rgba($terminal-green, 0.2);
       padding: rem(8px) rem(15px);
+      font-family: $font-body;
       color: $texts;
     }
 
@@ -494,7 +512,7 @@
     font-weight: 500;
     border-bottom: 1px solid rgba($terminal-green, 0.3);
     padding: rem(10px) 0;
-    color: $terminal-green;
+    color: $terminal-heading;
 
     &::before {
       content: "$ related ";
@@ -846,7 +864,7 @@
     font-size: rem(24px);
     margin-top: rem(20px);
     padding: 0 rem(10px);
-    color: $terminal-green;
+    color: $terminal-heading;
 
     &::before {
       content: "$ grep -r ";
