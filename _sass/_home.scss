@@ -183,10 +183,6 @@
       z-index: 50;
       font-size: rem(12px);
 
-      &::before {
-        content: "#";
-      }
-
       &:hover {
         color: $terminal-bg;
         background: $terminal-amber;
