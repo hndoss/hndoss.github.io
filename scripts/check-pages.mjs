@@ -5,6 +5,7 @@ import { chromium } from 'playwright';
 
 const base = new URL(process.argv[2] ?? 'http://127.0.0.1:4000');
 const outDir = process.argv[3] ?? join(tmpdir(), 'check-pages');
+const widths = process.argv[4]?.split(',').map(Number);
 
 const pages = {
   home: '/',
@@ -14,6 +15,7 @@ const pages = {
   category: '/category/devops/',
   tags: '/tags/',
   sent: '/contact/message-sent/',
+  missing: '/404.html',
 };
 
 const viewports = [
@@ -21,7 +23,9 @@ const viewports = [
   { width: 390, height: 844 },
   { width: 899, height: 900 },
   { width: 1440, height: 900 },
-];
+].filter(({ width }) => !widths || widths.includes(width));
+
+if (!viewports.length) throw new Error(`no viewport matches ${process.argv[4]}`);
 
 const failures = [];
 const thirdParty = [];
@@ -296,6 +300,31 @@ function checkDetails(name) {
     if (ratio < 3) problems.push(`share icon contrast is ${ratio.toFixed(2)}:1`);
   }
 
+  const messages = shown('.content .container p');
+  if (['sent', 'missing'].includes(name) && !messages.length) problems.push('no message text found');
+  for (const line of messages) {
+    const ratio = (luminance(getComputedStyle(line).color) + 0.05) / (luminance(background(line)) + 0.05);
+    if (ratio < 7) problems.push(`message text contrast is ${ratio.toFixed(2)}:1`);
+  }
+
+  const entries = shown('.post-list a');
+  if (name === 'tags' && !entries.length) problems.push('no posts found on the tags page');
+  for (const link of entries) {
+    const range = document.createRange();
+    range.selectNode(link.firstChild);
+    const gap = range.getBoundingClientRect().left - link.getBoundingClientRect().left;
+    if (gap > 32) {
+      problems.push(`tag page title starts ${Math.round(gap)}px from its marker`);
+      break;
+    }
+    const date = link.querySelector('.entry-date');
+    const space = link.getBoundingClientRect().right - date.getBoundingClientRect().right;
+    if (date.checkVisibility() && Math.abs(space) > 1) {
+      problems.push(`tag page date ends ${Math.round(space)}px from the right`);
+      break;
+    }
+  }
+
   const copies = shown('.terminal-copy');
   if (name === 'post' && !copies.length) problems.push('no copy buttons found');
   const narrow = copies.find((button) => small(button, 44));
@@ -309,6 +338,15 @@ function checkDetails(name) {
   }
 
   return problems;
+}
+
+function checkCovers(name) {
+  const covers = [...document.querySelectorAll('.cover img[data-url], img.post-cover')];
+  if (['home', 'post'].includes(name) && !covers.length) return ['no cover images found'];
+  return covers
+    .filter((image) => !image.naturalWidth
+      || (image.dataset.url && !image.currentSrc.endsWith(image.dataset.url)))
+    .map((image) => `cover did not load: ${image.dataset.url ?? image.src}`);
 }
 
 async function checkReducedMotion(page) {
@@ -380,6 +418,8 @@ async function checkPage(browser, name, path, viewport) {
     problems.push(...await page.evaluate(checkDetails, name));
     problems.push(...await checkReducedMotion(page));
     await revealLazyContent(page);
+    await page.waitForFunction(`(${checkCovers})('${name}').length === 0`, null, { timeout: 10000 }).catch(() => {});
+    problems.push(...await page.evaluate(checkCovers, name));
 
     await page.screenshot({
       path: join(outDir, `${name}-${viewport.width}.png`),
