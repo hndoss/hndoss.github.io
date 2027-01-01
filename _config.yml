@@ -8,7 +8,9 @@ tags:
   - random
 email: hndoss@gmail.com
 disqus_username: hndoss
-show_hero: true
+intro:
+  title: "I'm Héctor, a DevOps engineer."
+  text: "I write about infrastructure, homelabs and working with AI agents."
 menu:
   - title: Home
     url: /

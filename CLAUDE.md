@@ -33,7 +33,7 @@ compress.html (HTML minification)
         │     └── post.html (blog posts)
         │     └── category.html (category listings)
         │     └── contact.html (contact form)
-        └── home.html (homepage with hero)
+        └── home.html (homepage with intro)
         └── minimal.html (no-sidebar layouts)
 ```
 
@@ -73,7 +73,7 @@ Posts go in `_posts/YYYY/` organized by year. Categories are defined in `categor
 ## Key Configuration
 
 `_config.yml` settings:
-- `show_hero: true` - Homepage hero section
+- `intro.title`, `intro.text` - Homepage intro
 - `show_modal_on_exit: true` - Newsletter modal
 - `two_columns_layout: false` - Post grid style
 - `paginate_content.separator: "--page-break--"` - Multi-page posts

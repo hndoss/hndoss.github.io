@@ -11,8 +11,37 @@
     padding-top: rem(100px);
   }
 
-  &.no-padding {
-    padding-top: 0;
+  .category-bar {
+    margin-bottom: rem(30px);
+  }
+}
+
+.intro {
+  max-width: rem(800px);
+  padding: 0 rem(20px) rem(32px);
+
+  @include media(">=sm") {
+    padding: 0 rem(25px) rem(48px);
+  }
+
+  h1 {
+    margin: 0 0 rem(12px);
+    font-size: rem(28px);
+    line-height: 1.25;
+    color: $terminal-heading;
+    @include mainFont(700);
+
+    @include media(">=sm") {
+      font-size: rem(40px);
+    }
+  }
+
+  p {
+    margin: 0;
+    font-family: $font-body;
+    font-size: rem(18px);
+    line-height: 1.6;
+    color: $texts;
   }
 }
 
@@ -126,6 +155,7 @@
     }
 
     a {
+      display: inline-block;
       color: $terminal-cyan;
 
       &:hover {
