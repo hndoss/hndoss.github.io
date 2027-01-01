@@ -10,7 +10,6 @@ tags:
   - firefox
   - debugging
 author: hector
-paginate: true
 ---
 
 ## The fix
