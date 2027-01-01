@@ -5,7 +5,10 @@ require "test_helper"
 class PublishedFilesTest < Minitest::Test
   # Verified live on 2026-08-22: /CLAUDE.md, /scripts/new-post.sh,
   # /jekflix.gemspec and /admin/ all returned 200.
-  INTERNAL_PATHS = %w[CLAUDE.md scripts docs jekflix.gemspec admin test Rakefile].freeze
+  INTERNAL_PATHS = %w[
+    CLAUDE.md scripts docs jekflix.gemspec admin test Rakefile
+    package.json package-lock.json node_modules Gemfile Gemfile.lock
+  ].freeze
 
   def test_repo_tooling_is_not_published
     published = INTERNAL_PATHS.select { |path| File.exist?(File.join(site_dir, path)) }
