@@ -21,3 +21,9 @@ gem "drb"
 
 # CI/CD validation
 gem "html-proofer", "~> 5.0"
+
+group :test do
+  gem "rake", "~> 13.0"
+  gem "minitest", "~> 5.0"
+  gem "nokogiri", "~> 1.13"
+end

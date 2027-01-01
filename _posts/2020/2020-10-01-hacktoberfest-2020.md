@@ -28,7 +28,7 @@ And in top of that, there is a bunch of other companies and groups initiative to
 > This repo seeks to document all of the companies giving away swag for Hacktoberfest 2020 and how you can get your hands on some free gifts for your time and help.
 
 ## Get Started
-All what you need is a GitHub account and to be [registered in the fest](https://hacktoberfest.digitalocean.com/login). After doing that, submit at least four valid pull requests between October 1-31 to public GitHub repositories with `Hacktoberfest` as topic. You can track your progress visiting [hacktoberfest.digitalocean.com](hacktoberfest.digitalocean.com) and remember, you will have to submit at least four pull requests to receive a prize.
+All what you need is a GitHub account and to be [registered in the fest](https://hacktoberfest.digitalocean.com/login). After doing that, submit at least four valid pull requests between October 1-31 to public GitHub repositories with `Hacktoberfest` as topic. You can track your progress visiting [hacktoberfest.digitalocean.com](https://hacktoberfest.digitalocean.com) and remember, you will have to submit at least four pull requests to receive a prize.
 
 ## Stop Right There
 Hold your horses. This event is meant to engage the community into collaboration with meaningful Pull Requests. The [shitoverfest](https://twitter.com/shitoberfest) Twitter account is a living proof of what a poor follow of the code of conduct can do, and even youtubers like  [Eddie Jaoude](https://www.youtube.com/watch?v=h5zJAfmTgPI) are starting to react to this as well.
