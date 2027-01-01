@@ -258,6 +258,28 @@ async function checkReducedMotion(page) {
   return [...new Set(running)].map((name) => `${name} still runs with reduced motion`);
 }
 
+async function checkReducedMotionSearch(page) {
+  const problems = [];
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const trigger of ['click', 'Enter', 'Space']) {
+    if (trigger === 'click') {
+      await page.click('#search');
+    } else {
+      await page.focus('#search');
+      await page.keyboard.press(trigger);
+    }
+    await page.waitForTimeout(500);
+    await page.keyboard.type('docker');
+    const typed = await page.inputValue('.search-field');
+    if (typed !== 'docker') problems.push(`search field holds "${typed}" after ${trigger} with reduced motion`);
+    await page.evaluate(() => { document.querySelector('.search-field').value = ''; });
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(500);
+  }
+  await page.emulateMedia({ reducedMotion: null });
+  return problems;
+}
+
 async function checkCopy(page) {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base.origin });
   const button = page.locator('.terminal-copy').first();
@@ -305,6 +327,7 @@ async function checkPage(browser, name, path, viewport) {
     }
 
     problems.push(...await checkKeyboard(page));
+    problems.push(...await checkReducedMotionSearch(page));
     if (name === 'post') problems.push(...await checkCopy(page));
     if (viewport.width === 320) {
       await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
