@@ -175,21 +175,13 @@
 }
 
 // ============================================
-// Top Process View (for sidebar)
+// Recent Posts List (for sidebar)
 // ============================================
 
-.top-content {
-  .top-header {
+.recent-content {
+  .recent-row {
     display: flex;
-    color: $terminal-green;
-    font-weight: bold;
-    border-bottom: 1px solid $terminal-border-subtle;
-    padding-bottom: $space-sm;
-    margin-bottom: $space-sm;
-  }
-
-  .top-row {
-    display: flex;
+    gap: $space-sm;
     padding: rem(4px) 0;
     transition: background 0.2s;
 
@@ -198,17 +190,12 @@
     }
   }
 
-  .top-pid {
-    width: rem(50px);
-    color: $terminal-amber;
+  .recent-date {
+    flex-shrink: 0;
+    color: $terminal-dim;
   }
 
-  .top-cpu {
-    width: rem(60px);
-    color: $terminal-cyan;
-  }
-
-  .top-cmd {
+  .recent-title {
     flex: 1;
     color: $terminal-text;
     text-decoration: none;

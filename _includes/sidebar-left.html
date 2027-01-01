@@ -30,22 +30,14 @@
 <!-- Top Panel - Recent Posts -->
 <div class="terminal-panel">
   <div class="panel-header">
-    <span class="prompt-user">user@linux</span><span class="prompt-separator">:</span><span class="prompt-path">~</span><span class="prompt-symbol">$</span> top -posts
+    <span class="prompt-user">user@linux</span><span class="prompt-separator">:</span><span class="prompt-path">~</span><span class="prompt-symbol">$</span> ls -t posts
   </div>
-  <div class="panel-content top-content">
-    <div class="top-header">
-      <span class="top-pid">PID</span>
-      <span class="top-cpu">%CPU</span>
-      <span class="top-cmd">COMMAND</span>
-    </div>
+  <div class="panel-content recent-content">
     {% assign recent_posts = site.posts | where_exp:"post","post.is_generated != true" %}
     {% for post in recent_posts limit:5 %}
-      {% assign fake_pid = forloop.index | plus: 100 %}
-      {% assign fake_cpu = 99 | minus: forloop.index | times: 10 | divided_by: forloop.index %}
-      <div class="top-row">
-        <span class="top-pid">{{ fake_pid }}</span>
-        <span class="top-cpu">{{ fake_cpu }}.{{ forloop.index }}</span>
-        <a href="{{ post.url | prepend: site.baseurl }}" class="top-cmd">{{ post.title }}</a>
+      <div class="recent-row">
+        <time class="recent-date" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y-%m-%d" }}</time>
+        <a href="{{ post.url | prepend: site.baseurl }}" class="recent-title">{{ post.title }}</a>
       </div>
     {% endfor %}
   </div>

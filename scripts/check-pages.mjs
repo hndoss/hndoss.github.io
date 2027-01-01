@@ -11,6 +11,8 @@ const pages = {
   post: '/how-to-deploy-to-aws-ecs-using-the-same-docker-tag-with-terraform/',
   about: '/about/',
   contact: '/contact/',
+  category: '/category/devops/',
+  tags: '/tags/',
   sent: '/contact/message-sent/',
 };
 
@@ -50,7 +52,7 @@ function checkLayout() {
 
   const firstContent = document.querySelector('body > .content, body > .post');
   if (firstContent) {
-    const start = box(firstContent.querySelector('img, h1:not(.visually-hidden), p')).top;
+    const start = box(firstContent.querySelector('img, h1:not(.visually-hidden), p, .tags')).top;
     if (start < box(header).bottom - 1) problems.push('the content starts under the header');
   }
 
@@ -247,6 +249,68 @@ function checkReading(width) {
   return [...new Set(problems)];
 }
 
+function checkDetails(name) {
+  const problems = [];
+  const shown = (selector) => [...document.querySelectorAll(selector)]
+    .filter((element) => element.checkVisibility());
+  const size = (element) => {
+    const { width, height } = element.getBoundingClientRect();
+    return `${Math.round(width)}x${Math.round(height)}`;
+  };
+  const small = (element, least) => {
+    const { width, height } = element.getBoundingClientRect();
+    return width < least - 0.5 || height < least - 0.5;
+  };
+
+  const tags = shown('a[href*="/tags/#"], .tags a, .tag-title span, .related-tags');
+  if (['home', 'post', 'category', 'tags'].includes(name) && !tags.length) problems.push('no tags found');
+  for (const tag of tags) {
+    const added = window.nativeComputedStyle(tag, '::before').content.replace(/^none$|^normal$|"/g, '');
+    const text = added + tag.textContent.trim();
+    if (text.split('#').length !== 2) {
+      problems.push(`tag reads "${text}"`);
+      break;
+    }
+  }
+
+  const luminance = (color) => {
+    const [r, g, b] = color.match(/[\d.]+/g).slice(0, 3).map((value) => {
+      const channel = value / 255;
+      return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const background = (element) => {
+    for (let node = element; node; node = node.parentElement) {
+      const color = getComputedStyle(node).backgroundColor;
+      if (color !== 'rgba(0, 0, 0, 0)') return color;
+    }
+    return 'rgb(255, 255, 255)';
+  };
+  const icons = shown('.share svg');
+  if (name === 'post' && icons.length !== 2) problems.push(`${icons.length} share icons`);
+  for (const icon of icons) {
+    const [darker, lighter] = [luminance(getComputedStyle(icon).fill), luminance(background(icon))]
+      .sort((a, b) => a - b);
+    const ratio = (lighter + 0.05) / (darker + 0.05);
+    if (ratio < 3) problems.push(`share icon contrast is ${ratio.toFixed(2)}:1`);
+  }
+
+  const copies = shown('.terminal-copy');
+  if (name === 'post' && !copies.length) problems.push('no copy buttons found');
+  const narrow = copies.find((button) => small(button, 44));
+  if (narrow) problems.push(`copy button is ${size(narrow)}`);
+
+  for (const link of shown('footer a')) {
+    if (small(link, 24)) {
+      const label = link.title || link.textContent.trim();
+      problems.push(`footer link ${label} is ${size(link)}`);
+    }
+  }
+
+  return problems;
+}
+
 async function checkReducedMotion(page) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.waitForTimeout(200);
@@ -294,6 +358,7 @@ async function checkPage(browser, name, path, viewport) {
   const label = `${name} at ${viewport.width}`;
   const context = await browser.newContext({ viewport });
   const page = await context.newPage();
+  await page.addInitScript(() => { window.nativeComputedStyle = window.getComputedStyle.bind(window); });
 
   page.on('console', (message) => {
     if (message.type() !== 'error') return;
@@ -312,6 +377,7 @@ async function checkPage(browser, name, path, viewport) {
       problems.push(...await page.evaluate(checkFirstScreen));
     }
     problems.push(...await page.evaluate(checkReading, viewport.width));
+    problems.push(...await page.evaluate(checkDetails, name));
     problems.push(...await checkReducedMotion(page));
     await revealLazyContent(page);
 

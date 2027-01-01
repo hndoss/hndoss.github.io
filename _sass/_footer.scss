@@ -112,6 +112,11 @@ footer {
   flex-wrap: wrap;
 
   a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: rem(24px);
+    min-height: rem(24px);
     color: $terminal-dim;
     text-decoration: none;
     font-size: rem(13px);

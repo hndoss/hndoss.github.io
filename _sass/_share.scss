@@ -16,6 +16,7 @@
   svg {
     margin: rem(15px);
     @include size(35, 35);
+    fill: $terminal-cyan;
   }
 
   a {
@@ -27,11 +28,7 @@
     transition: all 0.3s;
   }
 
-  .icon-twitter:hover {
-    fill: #1da1f3;
-  }
-  
-  .icon-facebook:hover {
-    fill: #3b5998;
+  a:hover .icon {
+    fill: $terminal-green;
   }
 }
