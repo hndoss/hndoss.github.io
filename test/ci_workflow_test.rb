@@ -36,7 +36,43 @@ class CiWorkflowTest < Minitest::Test
     assert_includes triggers.keys, "pull_request"
   end
 
+  def test_deploy_runs_the_test_suite_before_the_upload
+    assert_operator deploy_step_index("rake test"), :<, deploy_upload_index
+  end
+
+  def test_deploy_runs_htmlproofer_before_the_upload
+    assert_operator deploy_step_index("htmlproofer"), :<, deploy_upload_index
+  end
+
+  def test_deploy_gates_cannot_be_skipped
+    steps = deploy_build_steps.first(deploy_upload_index)
+    offenders = steps.select { |step| step.key?("continue-on-error") || step.key?("if") }
+
+    assert_empty offenders.map { |step| step["name"] || step.inspect }
+    assert_equal "build", deploy_workflow["jobs"]["deploy"]["needs"]
+  end
+
   private
+
+  def deploy_workflow
+    @deploy_workflow ||= YAML.load_file(File.join(REPO_ROOT, ".github", "workflows", "deploy.yml"))
+  end
+
+  def deploy_build_steps
+    deploy_workflow["jobs"]["build"]["steps"]
+  end
+
+  def deploy_step_index(command)
+    index = deploy_build_steps.index { |step| (step["run"] || "").include?(command) }
+    refute_nil index, "deploy.yml has no step running `#{command}`"
+    index
+  end
+
+  def deploy_upload_index
+    index = deploy_build_steps.index { |step| (step["uses"] || "").start_with?("actions/upload-pages-artifact") }
+    refute_nil index, "deploy.yml has no Pages upload step"
+    index
+  end
 
   def jobs
     @workflow["jobs"] || {}
